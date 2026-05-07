@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Assignment Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="tracker">
+      <header>
+        <h1>🎓 Assignment Tracker</h1>
+        <p>Help college students (18-22) stay on top of their missing assignments</p>
+      </header>
+
+      <div class="info-section">
+        <p class="info-message">👇 Get started by adding a new student or viewing example college students below</p>
+      </div>
+
+      <form id="student-form" class="student-form">
+        <label>
+          Name
+          <input type="text" id="name" placeholder="Student name" required />
+        </label>
+
+        <label>
+          Age
+          <input type="number" id="age" min="18" max="22" placeholder="18-22" required />
+        </label>
+
+        <label>
+          Course
+          <input type="text" id="course" placeholder="Course or subject" required />
+        </label>
+
+        <label>
+          Profile Image
+          <input type="file" id="image" accept="image/*" />
+          <small>Optional: Upload a student photo</small>
+        </label>
+
+        <label>
+          Missing assignments
+          <textarea id="missing" placeholder="List missing assignments" rows="3" required></textarea>
+        </label>
+
+        <button type="submit">Add student</button>
+      </form>
+
+      <div id="message" class="message" aria-live="polite"></div>
+
+      <section class="student-list-section">
+        <h2>Tracked students (18-22)</h2>
+        <ul id="student-list" class="student-list"></ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

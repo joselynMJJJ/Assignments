@@ -1,0 +1,330 @@
+User: i want to add students of 18-22 to stay track on their missing assignments 
+
+GitHub Copilot: Checking the current app files to understand where student tracking should be added.
+
+Read [](file:///workspaces/Assignments/index)
+
+Read [](file:///workspaces/Assignments/script.js)
+
+Read [](file:///workspaces/Assignments/README.md)
+
+The workspace currently has very little content; I’m verifying the actual files and structure.
+
+Read [](file:///workspaces/Assignments)
+
+Read [](file:///workspaces/Assignments/style.css)
+
+I found the app files are empty, so I’m populating the tracker with a simple student assignment form and age validation.
+
+Ran terminal command:  cd /workspaces/Assignments && cat > index <<'EOF'
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Assignment Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="tracker">
+      <header>
+        <h1>Assignment Tracker</h1>
+        <p>Track students age 18-22 and their missing assignments.</p>
+      </header>
+
+      <form id="student-form" class="student-form">
+        <label>
+          Name
+          <input type="text" id="name" placeholder="Student name" required />
+        </label>
+
+        <label>
+          Age
+          <input type="number" id="age" min="18" max="22" placeholder="18-22" required />
+        </label>
+
+        <label>
+          Course
+          <input type="text" id="course" placeholder="Course or subject" required />
+        </label>
+
+        <label>
+          Profile Image
+          <input type="file" id="image" accept="image/*" />
+          <small>Optional: Upload a student photo</small>
+        </label>
+
+        <label>
+          Missing assignments
+          <textarea id="missing" placeholder="List missing assignments" rows="3" required></textarea>
+        </label>
+
+        <button type="submit">Add student</button>
+      </form>
+
+      <div id="message" class="message" aria-live="polite"></div>
+
+      <section class="student-list-section">
+        <h2>Tracked students (18-22)</h2>
+        <ul id="student-list" class="student-list"></ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
+EOF
+
+cat > script.js <<'EOF'
+const form = document.getElementById('student-form');
+const nameInput = document.getElementById('name');
+const ageInput = document.getElementById('age');
+const courseInput = document.getElementById('course');
+const missingInput = document.getElementById('missing');
+const messageEl = document.getElementById('message');
+const studentListEl = document.getElementById('student-list');
+const storageKey = 'studentAssignmentTracker';
+
+let students = JSON.parse(localStorage.getItem(storageKey) || '[]');
+
+function showMessage(text, type = 'info') {
+  messageEl.textContent = text;
+  messageEl.className = `message ${type}`;
+}
+
+function renderStudents() {
+  studentListEl.innerHTML = '';
+
+  if (!students.length) {
+    studentListEl.innerHTML = '<li class="empty">No students tracked yet.</li>';
+    return;
+  }
+
+  students.forEach((student, index) => {
+    const item = document.createElement('li');
+    item.className = 'student-item';
+    item.innerHTML = `
+      <div>
+        <strong>${student.name}</strong> · ${student.age} years old · ${student.course}
+      </div>
+      <p>${student.missing}</p>
+      <button type="button" data-index="${index}">Remove</button>
+    `;
+
+    const button = item.querySelector('button');
+    button.addEventListener('click', () => {
+      students.splice(index, 1);
+      saveStudents();
+      renderStudents();
+      showMessage('Student removed from the tracker.', 'success');
+    });
+
+    studentListEl.appendChild(item);
+  });
+}
+
+function saveStudents() {
+  localStorage.setItem(storageKey, JSON.stringify(students));
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+
+  const name = nameInput.value.trim();
+  const age = Number(ageInput.value);
+  const course = courseInput.value.trim();
+  const missing = missingInput.value.trim();
+
+  if (!name || !course || !missing || Number.isNaN(age)) {
+    showMessage('Please complete every field.', 'error');
+    return;
+  }
+
+  if (age < 18 || age > 22) {
+    showMessage('Only students aged 18-22 can be tracked here.', 'error');
+    return;
+  }
+
+  students.push({ name, age, course, missing });
+  saveStudents();
+  renderStudents();
+  form.reset();
+  ageInput.value = '';
+  showMessage('Student added to the tracker.', 'success');
+});
+
+renderStudents();
+EOF
+
+cat > style.css <<'EOF'
+:root {
+  --bg: #f2f7ff;
+  --surface: #ffffff;
+  --text: #1c2340;
+  --muted: #5b6777;
+  --primary: #3b82f6;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --border: #dbe4f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: radial-gradient(circle at top, #e0e7ff 0%, #f8fafc 60%);
+  color: var(--text);
+}
+
+.tracker {
+  max-width: 680px;
+  margin: 32px auto;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(29, 78, 216, 0.08);
+}
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+}
+
+header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.student-form {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0 32px;
+}
+
+.student-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.student-form input,
+.student-form textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.student-form button {
+  width: fit-content;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.student-form button:hover {
+  background: #2563eb;
+}
+
+.message {
+  min-height: 1.5rem;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+
+.message.success {
+  color: var(--success);
+}
+
+.message.error {
+  color: var(--danger);
+}
+
+.student-list-section h2 {
+  margin-top: 0;
+}
+
+.student-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.student-item {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: #f8fbff;
+}
+
+.student-item strong {
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.student-item p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.student-item button {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: #ef4444;
+  color: white;
+  cursor: pointer;
+}
+
+.student-item button:hover {
+  background: #dc2626;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 16px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .tracker {
+    margin: 16px;
+    padding: 18px;
+  }
+}
+EOF
+
+cat > README.md <<'EOF'
+# Assignments
+
+## 🎓 Students that have missing assignments
+
+This small tracker lets you record students aged 18-22 and keep their missing assignments visible.
+
+### How to use
+
+1. Open the `index` file in a browser.
+2. Add a student name, age, course, and the missing assignments details.
+3. Only students between 18 and 22 years old are accepted.
+4. The list is saved in local browser storage so it stays visible after refresh.
+
+### Notes
+
+- Students outside the 18-22 age range are not added.
+- You can remove entries with the "Remove" button next to each tracked student.
+EOF
